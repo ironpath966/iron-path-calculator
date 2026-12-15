@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON PATH — حاسبة السعرات والماكروز</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: #0d1117;
+      color: #f0f6fc;
+      line-height: 1.65;
+      padding: 20px 14px 50px;
+    }
+
+    .page-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #161b22 0%, #2a1810 100%);
+      border: 1px solid #d97706;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #8b949e;
+    }
+
+    .box {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-bottom: 20px;
+    }
+
+    .box-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .row-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+      .box {
+        padding: 24px;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e6edf3;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background-color: #0d1117;
+      color: #ffffff;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .field input[type="number"]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #fb923c;
+    }
+
+    .choice-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-group.three {
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 560px) {
+      .choice-group.three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .choice-btn {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      border: 1.5px solid #30363d;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-btn small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: #8b949e;
+      margin-top: 3px;
+    }
+
+    .choice-btn.active {
+      background-color: rgba(249, 115, 22, 0.18);
+      border-color: #fb923c;
+      color: #ffffff;
+    }
+
+    .choice-btn.active small {
+      color: #fdba74;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: #ea580c;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background-color: #f97316;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background-color: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+
+    .alert-err {
+      display: none;
+      background-color: rgba(248, 81, 73, 0.15);
+      border: 1px solid #f85149;
+      color: #ffa198;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    #result-box {
+      display: none;
+    }
+
+    .hero-cal {
+      background-color: #0d1117;
+      border: 1.5px solid #ea580c;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .hero-cal .lbl {
+      font-size: 13px;
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .hero-cal .num {
+      font-size: 40px;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 4px 0;
+    }
+
+    .hero-cal .unit {
+      font-size: 13px;
+      color: #8b949e;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 16px;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    .macros-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .macros-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .macro-item {
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-top: 4px solid #fb923c;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .macro-item.p { border-top-color: #58a6ff; }
+    .macro-item.c { border-top-color: #fb923c; }
+    .macro-item.f { border-top-color: #d29922; }
+
+    .macro-item .m-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e6edf3;
+    }
+
+    .macro-item .m-val {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 4px 0;
+      color: #ffffff;
+    }
+
+    .macro-item.p .m-val { color: #58a6ff; }
+    .macro-item.c .m-val { color: #fb923c; }
+    .macro-item.f .m-val { color: #e3b341; }
+
+    .macro-item .m-sub {
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .tip-box {
+      background-color: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: #e6edf3;
+    }
+
+    .tip-box strong {
+      display: block;
+      color: #58a6ff;
+      margin-bottom: 4px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 18px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111111;
+        padding: 10px;
+      }
+      .header, .box, .hero-cal, .mini-stat, .macro-item, .tip-box {
+        background: #ffffff;
+        color: #111111;
+        border-color: #cccccc;
+      }
+      .btn-primary, .btn-secondary, .alert-err {
+        display: none !important;
+      }
+      #result-box {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="header">
+      <div class="badge">IRON PATH • حاسبة السعرات</div>
+      <h1>حاسبة السعرات والماكروز</h1>
+      <p>أدخل بياناتك لحساب احتياجك اليومي من السعرات والبروتين والكربوهيدرات والدهون</p>
+    </div>
+
+    <div class="box">
+      <div class="box-title">بيانات الحساب</div>
+
+      <div class="row-grid">
+        <div class="field">
+          <label>1. الجنس</label>
+          <span class="hint">اختر ذكر أو أنثى</span>
+          <div class="choice-group">
+            <button type="button" class="choice-btn active" id="g-male" onclick="setGender('male')">ذكر</button>
+            <button type="button" class="choice-btn" id="g-female" onclick="setGender('female')">أنثى</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-grid two">
+        <div class="field">
+          <label for="inp-age">2. العمر (بالسنوات)</label>
+          <span class="hint">اكتب عمرك بالأرقام، مثال: 18</span>
+          <input type="number" id="inp-age" inputmode="numeric" placeholder="مثال: 18" />
+        </div>
+
+        <div class="field">
+          <label for="inp-weight">3. الوزن (بالكيلوجرام)</label>
+          <span class="hint">اكتب وزنك بالكيلوجرام، مثال: 65</span>
+          <input type="number" id="inp-weight" inputmode="decimal" step="0.1" placeholder="مثال: 65" />
+        </div>
+
+        <div class="field">
+          <label for="inp-height">4. الطول (بالسنتيمتر)</label>
+          <span class="hint">اكتب طولك بالسنتيمتر، مثال: 175</span>
+          <input type="number" id="inp-height" inputmode="numeric" placeholder="مثال: 175" />
+        </div>
+
+        <div class="field">
+          <label for="inp-activity">5. مستوى النشاط والتدريب</label>
+          <span class="hint">اختر معدل تمارينك الأسبوعية</span>
+          <select id="inp-activity">
+            <option value="1.375">خفيف (1 - 2 تمرين أسبوعياً)</option>
+            <option value="1.55" selected>متوسط (3 - 4 تمارين أسبوعياً)</option>
+            <option value="1.725">عالي (5 - 6 تمارين أسبوعياً)</option>
+            <option value="1.9">مكثف جداً (تدريب يومي + مباريات)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-grid">
+        <div class="field">
+          <label>6. الهدف الرياضي</label>
+          <span class="hint">اختر هدفك الحالي</span>
+          <div class="choice-group three">
+            <button type="button" class="choice-btn" id="goal-cut" onclick="setGoal('cut')">
+              تنشيف وخسارة دهون
+              <small>تقليل السعرات (-400)</small>
+            </button>
+            <button type="button" class="choice-btn active" id="goal-maintain" onclick="setGoal('maintain')">
+              ثبات وأداء بدني
+              <small>المحافظة على الوزن</small>
+            </button>
+            <button type="button" class="choice-btn" id="goal-bulk" onclick="setGoal('bulk')">
+              تضخيم وبناء عضل
+              <small>زيادة السعرات (+350)</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-err" id="err-box">تأكد من إدخال العمر والوزن والطول بأرقام صحيحة.</div>
+
+      <button type="button" class="btn-primary" id="btn-calc" onclick="runCalc()">احسب السعرات والماكروز</button>
+    </div>
+
+    <div class="box" id="result-box">
+      <div class="box-title">النتائج اليومية</div>
+
+      <div class="hero-cal">
+        <div class="lbl">السعرات اليومية المستهدفة</div>
+        <div class="num" id="out-cals">0</div>
+        <div class="unit">سعرة حرارية / يوم</div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini-stat">
+          <span>معدل الأيض الأساسي (BMR)</span>
+          <strong id="out-bmr">0 سعرة</strong>
+        </div>
+        <div class="mini-stat">
+          <span>سعرات الثبات (TDEE)</span>
+          <strong id="out-tdee">0 سعرة</strong>
+        </div>
+      </div>
+
+      <div class="macros-list">
+        <div class="macro-item p">
+          <div class="m-title">البروتين</div>
+          <div class="m-val" id="out-p">0 جم</div>
+          <div class="m-sub" id="out-p-sub">0 سعرة</div>
+        </div>
+
+        <div class="macro-item c">
+          <div class="m-title">الكربوهيدرات</div>
+          <div class="m-val" id="out-c">0 جم</div>
+          <div class="m-sub" id="out-c-sub">0 سعرة</div>
+        </div>
+
+        <div class="macro-item f">
+          <div class="m-title">الدهون الصحية</div>
+          <div class="m-val" id="out-f">0 جم</div>
+          <div class="m-sub" id="out-f-sub">0 سعرة</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>ملاحظة :</strong>
+        <span id="out-tip">استخدم تطبيق لحساب سعراتك مثل مران او ميزان او حتى My fitness pal</span>
+      </div>
+
+      <button type="button" class="btn-secondary" onclick="window.print()">حفظ أو طباعة النتيجة كملف PDF</button>
+    </div>
+
+    <div class="footer">IRON PATH • حاسبة السعرات والماكروز</div>
+  </div>
+
+  <script>
+    var currentGender = "male";
+    var currentGoal = "maintain";
+
+    function setGender(g) {
+      currentGender = g;
+      document.getElementById("g-male").className = "choice-btn" + (g === "male" ? " active" : "");
+      document.getElementById("g-female").className = "choice-btn" + (g === "female" ? " active" : "");
+    }
+
+    function setGoal(goal) {
+      currentGoal = goal;
+      document.getElementById("goal-cut").className = "choice-btn" + (goal === "cut" ? " active" : "");
+      document.getElementById("goal-maintain").className = "choice-btn" + (goal === "maintain" ? " active" : "");
+      document.getElementById("goal-bulk").className = "choice-btn" + (goal === "bulk" ? " active" : "");
+    }
+
+    function toLatinDigits(val) {
+      if (!val) return "";
+      var arabic = "٠١٢٣٤٥٦٧٨٩";
+      var persian = "۰۱۲۳۴۵۶۷۸۹";
+      var out = "";
+      for (var i = 0; i < val.length; i++) {
+        var ch = val.charAt(i);
+        var idxAr = arabic.indexOf(ch);
+        var idxFa = persian.indexOf(ch);
+        if (idxAr !== -1) {
+          out += String(idxAr);
+        } else if (idxFa !== -1) {
+          out += String(idxFa);
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function runCalc() {
+      var age = parseFloat(toLatinDigits(document.getElementById("inp-age").value));
+      var weight = parseFloat(toLatinDigits(document.getElementById("inp-weight").value));
+      var height = parseFloat(toLatinDigits(document.getElementById("inp-height").value));
+      var activity = parseFloat(document.getElementById("inp-activity").value);
+
+      var errBox = document.getElementById("err-box");
+      var resBox = document.getElementById("result-box");
+
+      if (isNaN(age) || age < 10 || age > 95 || isNaN(weight) || weight < 25 || weight > 250 || isNaN(height) || height < 100 || height > 240) {
+        errBox.style.display = "block";
+        resBox.style.display = "none";
+        return;
+      }
+
+      errBox.style.display = "none";
+
+      var bmr = (10 * weight) + (6.25 * height) - (5 * age) + (currentGender === "male" ? 5 : -161);
+      var tdee = bmr * activity;
+      var target = tdee;
+
+      if (currentGoal === "cut") {
+        target = tdee - 400;
+      } else if (currentGoal === "bulk") {
+        target = tdee + 350;
+      }
+
+      target = Math.max(1200, Math.round(target));
+
+      var pPerKg = currentGoal === "cut" ? 2.2 : 2.0;
+      var proteinGrams = Math.round(weight * pPerKg);
+      var proteinCals = proteinGrams * 4;
+
+      var fatGrams = Math.round(weight * 0.9);
+      var fatCals = fatGrams * 9;
+
+      var remCals = target - (proteinCals + fatCals);
+      if (remCals < 160) {
+        remCals = 160;
+      }
+      var carbsGrams = Math.round(remCals / 4);
+      var carbsCals = carbsGrams * 4;
+
+      document.getElementById("out-cals").innerHTML = String(target);
+      document.getElementById("out-bmr").innerHTML = Math.round(bmr) + " سعرة";
+      document.getElementById("out-tdee").innerHTML = Math.round(tdee) + " سعرة";
+
+      document.getElementById("out-p").innerHTML = proteinGrams + " جم";
+      document.getElementById("out-p-sub").innerHTML = proteinCals + " سعرة (" + pPerKg + " جم/كجم)";
+
+      document.getElementById("out-c").innerHTML = carbsGrams + " جم";
+      document.getElementById("out-c-sub").innerHTML = carbsCals + " سعرة";
+
+      document.getElementById("out-f").innerHTML = fatGrams + " جم";
+      document.getElementById("out-f-sub").innerHTML = fatCals + " سعرة (0.9 جم/كجم)";
+
+      var tipEl = document.getElementById("out-tip");
+      if (currentGoal === "cut") {
+        tipEl.innerHTML = "استخدم تطبيق لحساب سعراتك مثل مران او ميزان او حتى My fitness pal";
+      } else if (currentGoal === "bulk") {
+        tipEl.innerHTML = "استخدم تطبيق لحساب سعراتك مثل مران او ميزان او حتى My fitness pal";
+      } else {
+        tipEl.innerHTML = "استخدم تطبيق لحساب سعراتك مثل مران او ميزان او حتى My fitness pal";
+      }
+
+      resBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>
