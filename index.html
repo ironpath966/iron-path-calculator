@@ -562,8 +562,9 @@
       var proteinGrams = Math.round(weight * pPerKg);
       var proteinCals = proteinGrams * 4;
 
-      var fatGrams = Math.round(weight * 0.9);
-      var fatCals = fatGrams * 9;
+      var fatCals = Math.round(target * 0.25);
+      var fatGrams = Math.round(fatCals / 9);
+      fatCals = fatGrams * 9;
 
       var remCals = target - (proteinCals + fatCals);
       if (remCals < 160) {
@@ -583,7 +584,7 @@
       document.getElementById("out-c-sub").innerHTML = carbsCals + " سعرة";
 
       document.getElementById("out-f").innerHTML = fatGrams + " جم";
-      document.getElementById("out-f-sub").innerHTML = fatCals + " سعرة (0.9 جم/كجم)";
+      document.getElementById("out-f-sub").innerHTML = fatCals + " سعرة (25% من السعرات)";
 
       var tipEl = document.getElementById("out-tip");
       if (currentGoal === "cut") {
